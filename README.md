@@ -1,5 +1,5 @@
 <p align="center">
-<a href="WHAT'S_NEW.md"><img src="https://img.shields.io/badge/What's%20New-✨-8A2BE2?style=flat" alt="What's New"></a>
+<a href="WHAT'S-NEW.md"><img src="https://img.shields.io/badge/What's%20New-✨-8A2BE2?style=flat" alt="What's New"></a>
 </p>
 
 <p align="center">
