@@ -10,9 +10,10 @@ from vibecap_source_code.ui.styles import STYLES, show_styles, BASE
 from vibecap_source_code.ui.banner import ASCII_BANNER
 from vibecap_source_code.core.utils import path_tool, fail, video_size, run
 from vibecap_source_code.core.transcriber import extract_audio, transcribe
+from vibecap_source_code.core.text_corrector import correct_transcript
 from vibecap_source_code.generator.subtitles import make_captions, write_srt, write_ass, fit_chars
 
-VERSION = "2.0.2"
+VERSION = "2.0.3"
 
 
 console = Console()
@@ -45,6 +46,7 @@ def main():
     ap.add_argument("--fonts-dir", default=None, help="folder with extra font files")
     ap.add_argument("--position", choices=["top", "middle", "bottom"], default=None)
     ap.add_argument("--srt-only", action="store_true", help="only create the .srt file")
+    ap.add_argument("--no-correct-text", action="store_true", help="skip full-transcript AI correction")
     ap.add_argument("--list-styles", action="store_true", help="show available styles")
     ap.add_argument("-v", "--version", action="version", version=f"VibeCap {VERSION}")
     args = ap.parse_args()
@@ -101,6 +103,11 @@ def main():
             parts = extract_audio(ffmpeg, video, tmp)
 
         words = transcribe(client, parts, model, lang)
+        if not args.no_correct_text:
+            try:
+                words = correct_transcript(client, words)
+            except Exception as e:
+                fail(f"Groq transcript correction failed: {e}")
 
         srt_p = {**BASE, "max_words": 0, "max_lines": 2, "max_chars": 42, "max_dur": 6.0}
         write_srt(make_captions(words, srt_p), srt_path, srt_p)
