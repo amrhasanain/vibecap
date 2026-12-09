@@ -13,7 +13,7 @@ from vibecap_source_code.core.transcriber import extract_audio, transcribe
 from vibecap_source_code.core.text_corrector import correct_transcript
 from vibecap_source_code.generator.subtitles import make_captions, write_srt, write_ass, fit_chars
 
-VERSION = "2.0.4"
+VERSION = "2.0.5"
 
 
 console = Console()

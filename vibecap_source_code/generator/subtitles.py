@@ -1,4 +1,5 @@
 from pathlib import Path
+from PIL import ImageFont
 
 def make_captions(words, p):
     caps, cur = [], []
@@ -90,8 +91,148 @@ def fit_chars(p, size):
     cpl = int((W - 120 * k) / (0.6 * p["size"] * k))
     return max(8, min(p["max_chars"], cpl))
 
+
+
+
+_fcache = {}
+
+def _measure(text, fs, font_file):
+    try:
+        key = (font_file, fs)
+        if key not in _fcache:
+            _fcache[key] = ImageFont.truetype(font_file, fs, layout_engine=ImageFont.Layout.RAQM)
+        f = _fcache[key]
+        try:
+            return f.getlength(text, direction="rtl" if is_rtl(text) else "ltr")
+        except Exception:
+            return f.getlength(text)
+    except Exception:
+        return len(text) * fs * 0.55  # تقدير لو الخط مش لاقيه
+
+def _bgr(rgb):
+    return f"&H{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}&".upper()
+
+def _rrect(w, h, r):
+    w, h = int(w), int(h)
+    r = int(min(r, h / 2, w / 2))
+    c = int(r * 0.5523)
+    return (f"m {r} 0 l {w-r} 0 b {w-r+c} 0 {w} {r-c} {w} {r} l {w} {h-r} "
+            f"b {w} {h-r+c} {w-r+c} {h} {w-r} {h} l {r} {h} "
+            f"b {r-c} {h} 0 {h-r+c} 0 {h-r} l 0 {r} b 0 {r-c} {r-c} 0 {r} 0")
+
+def write_ass_pill(caps, path, p, size, font=None, position=None):
+    W, H = size
+    k = min(W, H) / 1080
+    fs = round(p["size"] * k)
+    fnt = font or p["font"]
+    font_file = p.get("font_file", "IBMPlexSansArabic-Bold.ttf")
+    mv = round(p["margin"] * H)
+    if position == "top":
+        mv = round(0.06 * H)
+    elif position == "bottom":
+        mv = round(0.06 * H)
+
+    gap = fs * 0.28
+    padx_w = fs * 0.30            # حشو الكبسولة حوالين الكلمة
+    pill_h = fs * 1.30
+    lh = fs * 1.65
+    cpx, cpy = fs * 0.75, fs * 0.42   # حشو الكارت
+    maxw = W * 0.88 - 2 * cpx
+
+    out = [
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}",
+        "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
+        "[V4+ Styles]",
+        "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,"
+        "BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,"
+        "BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding",
+        f"Style: Default,{fnt},{fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
+        f"{-1 if p['bold'] else 0},0,0,0,100,100,0,0,1,0,0,5,0,0,0,1",
+        "", "[Events]",
+        "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text",
+    ]
+
+    card_c = _bgr(p.get("card", "0D1117"))
+    card_a = f"&H{p.get('card_alpha', 0x2A):02X}&"
+    pill_c = _bgr(p.get("pill_color", "7C3AED"))
+    text_c = _bgr(p["color"])
+
+    for c in caps:
+        ws = c["words"]
+        toks = [w["word"].replace("{", "").replace("}", "").replace("\\", "") for w in ws]
+        wd = [_measure(t, fs, font_file) for t in toks]
+        rtl = is_rtl(toks[0])
+
+        # تقسيم السطور بالبكسل
+        lines, cur, cw = [], [], 0
+        for i in range(len(toks)):
+            add = wd[i] + (gap if cur else 0)
+            if cur and cw + add > maxw:
+                lines.append(cur); cur, cw = [], 0
+                add = wd[i]
+            cur.append(i); cw += add
+        lines.append(cur)
+
+        line_w = [sum(wd[i] for i in ln) + gap * (len(ln) - 1) for ln in lines]
+        card_w = max(line_w) + 2 * cpx
+        block_h = len(lines) * lh
+        card_h = block_h + 2 * cpy
+
+        cx = W / 2
+        if position == "top":
+            cy = mv + card_h / 2
+        elif position == "middle":
+            cy = H / 2
+        else:
+            cy = H - mv - card_h / 2
+
+        pos = {}
+        for li, ln in enumerate(lines):
+            y = cy - block_h / 2 + lh * (li + 0.5)
+            x = cx + line_w[li] / 2 if rtl else cx - line_w[li] / 2
+            for i in ln:
+                if rtl:
+                    pos[i] = (x - wd[i] / 2, y); x -= wd[i] + gap
+                else:
+                    pos[i] = (x + wd[i] / 2, y); x += wd[i] + gap
+
+        t_start, t_end = ass_time(c["start"]), ass_time(c["end"])
+
+        # الكارت
+        out.append(
+            f"Dialogue: 0,{t_start},{t_end},Default,,0,0,0,,"
+            f"{{\\an7\\pos({cx - card_w / 2:.0f},{cy - card_h / 2:.0f})\\bord0\\shad0"
+            f"\\1c{card_c}\\1a{card_a}\\fad(110,110)\\p1}}{_rrect(card_w, card_h, fs * 0.5)}{{\\p0}}"
+        )
+
+        for i, w in enumerate(ws):
+            x, y = pos[i]
+            nxt = ws[i + 1]["start"] if i + 1 < len(ws) else None
+            ws_t = ass_time(w["start"])
+
+            # كبسولة الكلمة الحالية
+            pe = ass_time(nxt) if nxt is not None else t_end
+            pw = wd[i] + 2 * padx_w
+            out.append(
+                f"Dialogue: 1,{ws_t},{pe},Default,,0,0,0,,"
+                f"{{\\an7\\pos({x - pw / 2:.0f},{y - pill_h / 2:.0f})\\bord0\\shad0"
+                f"\\1c{pill_c}\\fad(70,0)\\p1}}{_rrect(pw, pill_h, pill_h / 2)}{{\\p0}}"
+            )
+            # الكلمة نفسها (تفضل لحد آخر الكابشن)
+            out.append(
+                f"Dialogue: 2,{ws_t},{t_end},Default,,0,0,0,,"
+                f"{{\\an5\\pos({x:.0f},{y:.0f})\\bord0\\shad0\\1c{text_c}"
+                f"\\fscx72\\fscy72\\fad(60,110)\\t(0,110,\\fscx104\\fscy104)\\t(110,190,\\fscx100\\fscy100)}}{toks[i]}"
+            )
+
+    Path(path).write_text("\n".join(out) + "\n", encoding="utf-8-sig")
+
+
+
 def write_ass(caps, path, p, size, font=None, position=None):
     W, H = size
+    if p.get("pill"):
+        return write_ass_pill(caps, path, p, size, font, position)
     k = min(W, H) / 1080
     align, mv = p["align"], round(p["margin"] * H)
     if position == "top":

@@ -20,6 +20,11 @@ BOUNCE = (
 )
 SOFT = r"\fscx92\fscy92\fad(90,0)\t(0,150,\fscx100\fscy100)"
 
+PILL = (
+    r"\fscx72\fscy72\fad(60,0)"
+    r"\t(0,120,\fscx104\fscy104)"
+    r"\t(120,200,\fscx100\fscy100)"
+)
 
 # Shared defaults for all caption styles
 BASE = dict(
@@ -78,6 +83,21 @@ STYLES = {
         "margin": 0.12,
         "fx": SOFT,
         "desc": "Clean Segoe UI captions in soft white, with a subtle dark edge and warm ivory active words.",
+    },
+    "vibecap": {
+        **BASE,
+        "font": "IBM Plex Sans Arabic",
+        "font_file": "IBMPlexSansArabic-Bold.ttf",
+        "size": 62,
+        "bold": True,
+        "color": "F0F6FC",
+        "pill": True,
+        "pill_color": "7C3AED",
+        "card": "0D1117",
+        "card_alpha": 0x2A,
+        "max_words": 4,
+        "margin": 0.22,
+        "desc": "Dark rounded card, words pop in one by one, violet pill on the active word.",
     },
     "jabal": {
         **BASE,
