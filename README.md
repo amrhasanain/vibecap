@@ -97,7 +97,7 @@ vibecap "input.mp4" --lang en --style classic --output "output.mp4" --font "Aria
 | `input` | Video file path. Optional when using the interactive wizard. |
 | `-k`, `--key` | Save a Groq API key. |
 | `-l`, `--lang` | Language code such as `ar` or `en`; use `auto` for automatic detection. |
-| `-s`, `--style` | Caption style: `classic`, `youtube`, `tiktok`, `karaoke`, `neon`, `vibecap`, `impact`, `jabal`, `montserrat`, `anton`, `cinematic or `minimal`. |
+| `-s`, `--style` | Caption style: `classic`, `youtube`, `tiktok`, `karaoke`, `neon`, `vibecap`, `impact`, `jabal`, `montserrat`, `anton`, `cinematic` or `minimal`. |
 | `-m`, `--model` | Transcription model: `turbo` or `large`. |
 | `-o`, `--output` | Output video path. Defaults to `<input>_captioned.mp4`. |
 | `--font` | Override the caption font name. |
