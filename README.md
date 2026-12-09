@@ -1,9 +1,12 @@
 <p align="center">
-<a href="WHAT'S-NEW.md"><img src="https://img.shields.io/badge/What's%20New-✨-8A2BE2?style=flat" alt="What's New"></a>
+  <a href="WHAT'S-NEW.md">
+    <img src="https://img.shields.io/badge/What's%20New-✨-8A2BE2?style=for-the-badge" alt="What's New">
+  </a>
 </p>
 
 <p align="center">
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white" alt="Python"></a>
+  <a href="https://pypi.org/project/vibecap/"><img src="https://img.shields.io/pypi/v/vibecap?style=flat" alt="PyPI"></a>
   <a href="https://groq.com/"><img src="https://img.shields.io/badge/Groq%20Whisper-F55036?style=flat" alt="Groq Whisper"></a>
   <a href="https://ffmpeg.org/"><img src="https://img.shields.io/badge/FFmpeg-007808?style=flat&logo=ffmpeg&logoColor=white" alt="FFmpeg"></a>
   <a href="https://github.com/amrhasanain/vibecap"><img src="https://img.shields.io/badge/Arabic-16A34A?style=flat" alt="Arabic"></a>
