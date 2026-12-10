@@ -5,6 +5,16 @@
 </p>
 
 <p align="center">
+  <a href="./before.mp4">
+    <img src="https://img.shields.io/badge/BEFORE vibecap caption style-Watch%20Video%20%E2%96%B6-2563EB?style=for-the-badge&labelColor=1D4ED8" alt="Watch Before video">
+  </a>
+  &nbsp;&nbsp;
+  <a href="./after.mp4">
+    <img src="https://img.shields.io/badge/AFTER vibecap caption style-Watch%20Video%20%E2%96%B6-16A34A?style=for-the-badge&labelColor=15803D" alt="Watch After video">
+  </a>
+</p>
+
+<p align="center">
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white" alt="Python"></a>
   <a href="https://pypi.org/project/vibecap/"><img src="https://img.shields.io/pypi/v/vibecap?style=flat" alt="PyPI"></a>
   <a href="https://groq.com/"><img src="https://img.shields.io/badge/Groq%20Whisper-F55036?style=flat" alt="Groq Whisper"></a>
